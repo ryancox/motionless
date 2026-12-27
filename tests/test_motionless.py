@@ -230,3 +230,44 @@ class TestMotionless(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNumericMapParameters(unittest.TestCase):
+    def test_centermap_zero_coordinates(self):
+        for lat, lon in [(0, 12), (12, 0), (0, 0), (0.0, -0.0)]:
+            url = CenterMap(lat=lat, lon=lon).generate_url()
+            self.assertIn('center=%s%%2C%s&' % (lat, lon), url)
+
+    def test_decoratedmap_zero_coordinates_and_zoom(self):
+        for lat, lon in [(0, 12), (12, 0), (0, 0), (0.0, -0.0)]:
+            map_ = DecoratedMap(lat=lat, lon=lon, zoom=0)
+            map_.add_marker(LatLonMarker(lat, lon))
+            url = map_.generate_url()
+            self.assertIn('center=%s%%2C%s&' % (lat, lon), url)
+            self.assertIn('&zoom=0&', url)
+
+    def test_visible_numeric_coordinates(self):
+        map_ = VisibleMap()
+        map_.add_latlon(0, -1.25)
+        map_.add_latlon(51.5, 0)
+        map_.add_latlon('12.3', '45.6')
+        self.assertIn('visible=0%2C-1.25%7C51.5%2C0%7C12.3%2C45.6&',
+                      map_.generate_url())
+
+    def test_zero_path_weight(self):
+        map_ = DecoratedMap(pathweight=0)
+        map_.add_path_latlon(0, 0)
+        map_.add_path_latlon(1, 1)
+        self.assertIn('&path=weight%3A0%7Cenc%3A', map_.generate_url())
+
+    def test_missing_values_and_address_precedence(self):
+        for lat, lon in [(None, None), (0, None), (None, 0)]:
+            self.assertEqual(CenterMap(lat=lat, lon=lon).center,
+                             '1600 Amphitheatre Parkway Mountain View, CA')
+            map_ = DecoratedMap(lat=lat, lon=lon)
+            map_.add_marker(LatLonMarker(1, 2))
+            url = map_.generate_url()
+            self.assertNotIn('&center=', url)
+            self.assertNotIn('&zoom=', url)
+        self.assertEqual(CenterMap(address='Somewhere', lat=0, lon=0).center,
+                         'Somewhere')

@@ -162,7 +162,7 @@ class CenterMap(Map):
                      zoom=zoom, scale=scale, key=key, style=style, language=language, clientid=clientid, secret=secret, channel=channel)
         if address:
             self.center = quote(address)
-        elif lat and lon:
+        elif lat is not None and lon is not None:
             self.center = "%s,%s" % (lat, lon)
         else:
             self.center = "1600 Amphitheatre Parkway Mountain View, CA"
@@ -198,7 +198,7 @@ class VisibleMap(Map):
         self.locations.append(quote(address))
 
     def add_latlon(self, lat, lon):
-        self.locations.append("%s,%s" % (quote(lat), quote(lon)))
+        self.locations.append("%s,%s" % (quote(str(lat)), quote(str(lon))))
 
     def generate_url(self):
         query = "%smaptype=%s&format=%s&scale=%s&size=%sx%s&sensor=%s&visible=%s&language=%s" % (
@@ -242,7 +242,7 @@ class DecoratedMap(Map):
             self.simplify_threshold = 0
         else:
             self.simplify_threshold = simplify_threshold_meters / DecoratedMap.METERS_PER_DEGREE
-        if lat and lon:
+        if lat is not None and lon is not None:
             self.center = "%s,%s" % (lat, lon)
         else:
             self.center = None
@@ -341,7 +341,7 @@ class DecoratedMap(Map):
         if self.center:
             query = "%s&center=%s" % (query, self.center)
 
-        if self.zoom:
+        if self.zoom is not None:
             query = "%s&zoom=%s" % (query, self.zoom)
 
         if len(self.markers) > 0:
@@ -353,7 +353,7 @@ class DecoratedMap(Map):
             if self.pathcolor:
                 query = "%scolor:%s|" % (query, self.pathcolor)
 
-            if self.pathweight:
+            if self.pathweight is not None:
                 query = "%sweight:%s|" % (query, self.pathweight)
 
             if self.region:
